@@ -1,0 +1,10 @@
+# Grafana provisioning: loads the recon dashboard into the local
+# observability stack (deploy/docker-compose.yml, profile "observability").
+apiVersion: 1
+
+providers:
+  - name: "recon"
+    type: file
+    options:
+      path: /otel-lgtm/recon-dashboard.json
+      foldersFromFilesStructure: false

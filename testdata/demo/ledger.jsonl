@@ -1,0 +1,5 @@
+{"v":1,"source":"ledger","external_id":"L1","account":"client-1","asset":"USDT","network":"tron","amount":"100000000","direction":"in","ref":"tx_a","occurred_at":"2026-12-01T10:00:30Z"}
+{"v":1,"source":"ledger","external_id":"L2","account":"client-2","asset":"USDT","network":"tron","amount":"50000000","direction":"out","ref":"tx_b","occurred_at":"2026-12-01T10:05:00Z"}
+{"v":1,"source":"ledger","external_id":"L3","account":"client-1","asset":"USDT","network":"tron","amount":"25000000","direction":"in","ref":"tx_c","occurred_at":"2026-12-01T10:10:40Z"}
+{"v":1,"source":"ledger","external_id":"L4","account":"client-3","asset":"UAH","amount":"100000","direction":"in","occurred_at":"2026-12-01T10:20:00Z"}
+{"v":1,"source":"ledger","external_id":"L5","account":"client-2","asset":"UAH","amount":"50000","direction":"out","occurred_at":"2026-12-01T10:30:00Z"}

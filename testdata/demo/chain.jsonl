@@ -1,0 +1,4 @@
+{"v":1,"source":"chain","external_id":"tx_a:0","asset":"USDT","network":"tron","amount":"100000000","direction":"in","ref":"tx_a","occurred_at":"2026-12-01T10:00:00Z"}
+{"v":1,"source":"chain","external_id":"tx_b:0","asset":"USDT","network":"tron","amount":"50000000","direction":"out","ref":"tx_b","occurred_at":"2026-12-01T10:05:20Z"}
+{"v":1,"source":"chain","external_id":"tx_c:0","asset":"USDT","network":"tron","amount":"24500000","direction":"in","ref":"tx_c","occurred_at":"2026-12-01T10:10:00Z"}
+{"v":1,"source":"chain","external_id":"tx_d:0","asset":"USDT","network":"tron","amount":"10000000","direction":"in","ref":"tx_d","occurred_at":"2026-12-01T10:15:00Z"}

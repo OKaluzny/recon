@@ -1,0 +1,9 @@
+/bin/
+*.test
+*.out
+.env
+.idea/
+.vscode/
+CLAUDE.md
+docs/prompts/
+*.iml

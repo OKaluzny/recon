@@ -1,0 +1,2 @@
+id,booked_at,amount,currency,direction,reference
+B1,2026-12-01T10:22:00Z,1000.00,UAH,credit,PAY-1
