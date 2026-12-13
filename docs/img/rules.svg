@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 400" width="1210" height="400" role="img" aria-label="Подія вставляється за ідентифікатором, потім шукається пара за посиланням, потім за сумою в часовому вікні; результати: дубль, зіставлення, розбіжність сум, відкрита подія і розбіжність через відсутність пари" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<style>
+.b{fill:#f3f5f4;stroke:#c4ced3;stroke-width:1.2}
+.b-acc{fill:#dceef0;stroke:#0b6e7c;stroke-width:1.4}
+.b-ok{fill:#dff1e6;stroke:#1d7a4a;stroke-width:1.4}
+.b-bad{fill:#f8e1dd;stroke:#b3372c;stroke-width:1.4}
+.b-warn{fill:#f6ead0;stroke:#8f6200;stroke-width:1.4}
+.b-dash{fill:none;stroke:#0b6e7c;stroke-width:1.2;stroke-dasharray:5 4}
+.t{fill:#14212b;font-size:14.5px;font-weight:600}
+.s{fill:#5b6b76;font-size:12px}
+.m{fill:#14212b;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.col{fill:#0b6e7c;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.08em}
+.lbl{fill:#5b6b76;font-size:11.5px}
+.ln{stroke:#14212b;stroke-width:1.3;fill:none}
+.t-ok{fill:#1d7a4a}.t-bad{fill:#b3372c}.t-warn{fill:#8f6200}
+</style>
+<rect width="1210" height="400" fill="#ffffff"/>
+<defs>
+  <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14212b"/></marker>
+</defs>
+<rect class="b" x="20" y="50" width="150" height="90" rx="4"/>
+<text class="t" x="34" y="80">Подія</text>
+<text class="s" x="34" y="100">із Kafka</text>
+<text class="m" x="34" y="122">chain:tx…:0</text>
+
+<rect class="b-acc" x="240" y="50" width="170" height="90" rx="4"/>
+<text class="t" x="254" y="80">1. Вставка за ID</text>
+<text class="s" x="254" y="100">ID події —</text>
+<text class="s" x="254" y="116">ключ ідемпотентності</text>
+
+<rect class="b-acc" x="490" y="50" width="200" height="90" rx="4"/>
+<text class="t" x="504" y="80">2. <tspan class="m">exact_ref</tspan></text>
+<text class="s" x="504" y="100">відкрита пара: те саме</text>
+<text class="s" x="504" y="116">посилання, актив, напрямок</text>
+
+<rect class="b-acc" x="780" y="50" width="200" height="90" rx="4"/>
+<text class="t" x="794" y="80">3. <tspan class="m">amount_window</tspan></text>
+<text class="s" x="794" y="100">актив, мережа, напрямок,</text>
+<text class="s" x="794" y="116">сума ті самі; вікно 30 хвилин</text>
+
+<rect class="b" x="1060" y="50" width="130" height="90" rx="4"/>
+<text class="t" x="1074" y="80">Відкрито</text>
+<text class="s" x="1074" y="100">чекає на пару</text>
+<text class="m" x="1074" y="122">open</text>
+
+<line class="ln" x1="170" y1="95" x2="238" y2="95" marker-end="url(#a3)"/>
+<line class="ln" x1="410" y1="95" x2="488" y2="95" marker-end="url(#a3)"/>
+<text class="lbl" x="449" y="88" text-anchor="middle">нова</text>
+<line class="ln" x1="690" y1="95" x2="778" y2="95" marker-end="url(#a3)"/>
+<text class="lbl" x="734" y="88" text-anchor="middle">пари немає</text>
+<line class="ln" x1="980" y1="95" x2="1058" y2="95" marker-end="url(#a3)"/>
+<text class="lbl" x="1019" y="88" text-anchor="middle">0 або &gt;1</text>
+
+<rect class="b" x="240" y="270" width="170" height="90" rx="4"/>
+<text class="t" x="254" y="300">Дубль</text>
+<text class="s" x="254" y="320">повторна доставка:</text>
+<text class="s" x="254" y="336">нічого не змінюється</text>
+<line class="ln" x1="325" y1="140" x2="325" y2="268" marker-end="url(#a3)"/>
+<text class="lbl" x="333" y="208">ID уже є</text>
+
+<rect class="b-ok" x="440" y="270" width="150" height="90" rx="4"/>
+<text class="t t-ok" x="454" y="300">Зіставлено</text>
+<text class="s" x="454" y="320">обидві події</text>
+<text class="m" x="454" y="342">matched</text>
+<line class="ln" x1="540" y1="140" x2="520" y2="268" marker-end="url(#a3)"/>
+<text class="lbl" x="522" y="208" text-anchor="end">суми рівні</text>
+
+<rect class="b-bad" x="610" y="270" width="175" height="90" rx="4"/>
+<text class="t t-bad" x="624" y="300">Розбіжність</text>
+<text class="m" x="624" y="320">amount_mismatch</text>
+<text class="s" x="624" y="342">сума відрізняється</text>
+<line class="ln" x1="640" y1="140" x2="680" y2="268" marker-end="url(#a3)"/>
+<text class="lbl" x="672" y="208">суми різні</text>
+
+<rect class="b-ok" x="805" y="270" width="150" height="90" rx="4"/>
+<text class="t t-ok" x="819" y="300">Зіставлено</text>
+<text class="s" x="819" y="320">обидві події</text>
+<text class="m" x="819" y="342">matched</text>
+<line class="ln" x1="880" y1="140" x2="880" y2="268" marker-end="url(#a3)"/>
+<text class="lbl" x="888" y="208">рівно один</text>
+<text class="lbl" x="888" y="224">кандидат</text>
+
+<rect class="b-bad" x="1000" y="270" width="195" height="90" rx="4"/>
+<text class="t t-bad" x="1014" y="300">Розбіжність</text>
+<text class="m" x="1014" y="320">missing_counterpart</text>
+<text class="s" x="1014" y="342">закриється, коли є пара</text>
+<line class="ln" x1="1125" y1="140" x2="1125" y2="268" marker-end="url(#a3)"/>
+<text class="lbl" x="1117" y="208" text-anchor="end">sweep: старша</text>
+<text class="lbl" x="1117" y="224" text-anchor="end">за годину</text>
+    </svg>

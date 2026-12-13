@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 610" width="1210" height="610" role="img" aria-label="Події з блокчейну, леджера та банку читаються, публікуються в Kafka, зіставляються в matcher і зберігаються в PostgreSQL; HTTP API віддає розбіжності, окреме завдання звіряє залишки, OpenTelemetry знімає метрики й траси" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<style>
+.b{fill:#f3f5f4;stroke:#c4ced3;stroke-width:1.2}
+.b-acc{fill:#dceef0;stroke:#0b6e7c;stroke-width:1.4}
+.b-ok{fill:#dff1e6;stroke:#1d7a4a;stroke-width:1.4}
+.b-bad{fill:#f8e1dd;stroke:#b3372c;stroke-width:1.4}
+.b-warn{fill:#f6ead0;stroke:#8f6200;stroke-width:1.4}
+.b-dash{fill:none;stroke:#0b6e7c;stroke-width:1.2;stroke-dasharray:5 4}
+.t{fill:#14212b;font-size:14.5px;font-weight:600}
+.s{fill:#5b6b76;font-size:12px}
+.m{fill:#14212b;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px}
+.col{fill:#0b6e7c;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.08em}
+.lbl{fill:#5b6b76;font-size:11.5px}
+.ln{stroke:#14212b;stroke-width:1.3;fill:none}
+.t-ok{fill:#1d7a4a}.t-bad{fill:#b3372c}.t-warn{fill:#8f6200}
+</style>
+<rect width="1210" height="610" fill="#ffffff"/>
+<defs>
+  <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#14212b"/></marker>
+</defs>
+<text class="col" x="20" y="44">ДЖЕРЕЛА</text>
+<text class="col" x="270" y="44">ЧИТАННЯ</text>
+<text class="col" x="540" y="44">ШИНА</text>
+<text class="col" x="780" y="44">ЗІСТАВЛЕННЯ</text>
+<text class="col" x="1040" y="44">СХОВИЩЕ</text>
+
+<rect class="b" x="20" y="70" width="160" height="80" rx="4"/>
+<text class="t" x="34" y="98">Блокчейн</text>
+<text class="s" x="34" y="118">Tron, USDT (TRC-20)</text>
+<text class="s" x="34" y="134">HTTP API вузла</text>
+
+<rect class="b" x="20" y="180" width="160" height="80" rx="4"/>
+<text class="t" x="34" y="208">Леджер</text>
+<text class="s" x="34" y="228">внутрішній облік</text>
+<text class="s" x="34" y="244">провайдера</text>
+
+<rect class="b" x="20" y="290" width="160" height="80" rx="4"/>
+<text class="t" x="34" y="318">Банк</text>
+<text class="s" x="34" y="338">виписка за рахунком</text>
+
+<rect class="b" x="270" y="70" width="180" height="80" rx="4"/>
+<text class="m" x="284" y="97">ingest-tron</text>
+<text class="s" x="284" y="117">після 20 підтверджень;</text>
+<text class="s" x="284" y="133">позиція зберігається в БД</text>
+
+<rect class="b" x="270" y="180" width="180" height="80" rx="4"/>
+<text class="m" x="284" y="207">ingest -source ledger</text>
+<text class="s" x="284" y="227">перевірка формату,</text>
+<text class="s" x="284" y="243">суми цілими числами</text>
+
+<rect class="b" x="270" y="290" width="180" height="80" rx="4"/>
+<text class="m" x="284" y="317">ingest -source bank</text>
+<text class="s" x="284" y="337">зайві знаки в сумі —</text>
+<text class="s" x="284" y="353">помилка, не округлення</text>
+
+<line class="ln" x1="180" y1="110" x2="268" y2="110" marker-end="url(#a1)"/>
+<text class="lbl" x="225" y="103" text-anchor="middle">блоки</text>
+<line class="ln" x1="180" y1="220" x2="268" y2="220" marker-end="url(#a1)"/>
+<text class="lbl" x="225" y="213" text-anchor="middle">JSON Lines</text>
+<line class="ln" x1="180" y1="330" x2="268" y2="330" marker-end="url(#a1)"/>
+<text class="lbl" x="225" y="323" text-anchor="middle">CSV</text>
+
+<rect class="b-acc" x="540" y="70" width="150" height="300" rx="4"/>
+<text class="t" x="555" y="100">Kafka</text>
+<text class="s" x="555" y="134">топік</text>
+<text class="m" x="555" y="151">recon.events.v1</text>
+<text class="s" x="555" y="185">ключ запису</text>
+<text class="m" x="555" y="202">asset|network</text>
+<text class="s" x="555" y="236">усе, що може стати</text>
+<text class="s" x="555" y="252">парою, йде в одну</text>
+<text class="s" x="555" y="268">партицію по порядку</text>
+<text class="s" x="555" y="302">доставка не менше</text>
+<text class="s" x="555" y="318">одного разу</text>
+
+<line class="ln" x1="450" y1="110" x2="538" y2="110" marker-end="url(#a1)"/>
+<line class="ln" x1="450" y1="220" x2="538" y2="220" marker-end="url(#a1)"/>
+<text class="lbl" x="495" y="213" text-anchor="middle">події</text>
+<line class="ln" x1="450" y1="330" x2="538" y2="330" marker-end="url(#a1)"/>
+
+<rect class="b-acc" x="780" y="70" width="170" height="300" rx="4"/>
+<text class="t" x="795" y="100">Matcher</text>
+<text class="s" x="795" y="134">на кожну подію:</text>
+<text class="s" x="795" y="154">1. вставка за ID</text>
+<text class="s" x="795" y="172">2. <tspan class="m">exact_ref</tspan></text>
+<text class="s" x="795" y="190">3. <tspan class="m">amount_window</tspan></text>
+<text class="s" x="795" y="236">за таймером (sweep):</text>
+<text class="s" x="795" y="254">події без пари понад</text>
+<text class="s" x="795" y="270">годину дають розбіжність</text>
+<text class="s" x="795" y="316">масштабується за</text>
+<text class="s" x="795" y="332">кількістю партицій</text>
+
+<line class="ln" x1="690" y1="220" x2="778" y2="220" marker-end="url(#a1)"/>
+<text class="lbl" x="735" y="213" text-anchor="middle">читає</text>
+
+<rect class="b" x="1040" y="70" width="150" height="300" rx="4"/>
+<text class="t" x="1055" y="100">PostgreSQL</text>
+<text class="m" x="1055" y="136">events</text>
+<text class="s" x="1055" y="152">лише дописуються</text>
+<text class="m" x="1055" y="184">matches</text>
+<text class="s" x="1055" y="200">пари подій</text>
+<text class="m" x="1055" y="232">breaks</text>
+<text class="s" x="1055" y="248">розбіжності</text>
+<text class="m" x="1055" y="280">balance_snapshots</text>
+<text class="s" x="1055" y="296">добові знімки</text>
+<text class="s" x="1055" y="332">курсори читання</text>
+
+<line class="ln" x1="950" y1="220" x2="1038" y2="220" marker-end="url(#a1)"/>
+<text class="lbl" x="995" y="205" text-anchor="middle">одна</text>
+<text class="lbl" x="995" y="238" text-anchor="middle">транзакція</text>
+
+<rect class="b" x="20" y="430" width="160" height="80" rx="4"/>
+<text class="t" x="34" y="458">Залишки</text>
+<text class="s" x="34" y="478">гаманці на вузлі,</text>
+<text class="s" x="34" y="494">експорт леджера</text>
+
+<rect class="b" x="270" y="430" width="180" height="80" rx="4"/>
+<text class="m" x="284" y="457">balance-snapshot</text>
+<text class="s" x="284" y="477">раз на добу за активом,</text>
+<text class="s" x="284" y="493">запуск за розкладом</text>
+<line class="ln" x1="180" y1="470" x2="268" y2="470" marker-end="url(#a1)"/>
+<text class="lbl" x="225" y="463" text-anchor="middle">показники</text>
+
+<path class="ln" d="M450 500 H1150 V372" marker-end="url(#a1)"/>
+<text class="lbl" x="466" y="524">знімок залишків і розбіжність за ними</text>
+
+<rect class="b" x="780" y="410" width="170" height="64" rx="4"/>
+<text class="t" x="795" y="436">HTTP API</text>
+<text class="m" x="795" y="456">/v1/breaks, /v1/stats</text>
+<path class="ln" d="M1090 370 V442 H952" marker-end="url(#a1)"/>
+<text class="lbl" x="1024" y="435" text-anchor="middle">читає</text>
+
+<rect class="b" x="540" y="410" width="150" height="64" rx="4"/>
+<text class="t" x="555" y="436">Оператор</text>
+<text class="s" x="555" y="456">розбір розбіжностей</text>
+<line class="ln" x1="780" y1="442" x2="692" y2="442" marker-end="url(#a1)"/>
+<text class="lbl" x="735" y="435" text-anchor="middle">JSON</text>
+
+<rect class="b-dash" x="270" y="548" width="920" height="46" rx="4"/>
+<text class="t" x="284" y="576">OpenTelemetry</text>
+<text class="s" x="404" y="576">метрики й наскрізна траса від публікації події до коміту в базі  →  OTLP  →  колектор  →  Grafana</text>
+    </svg>

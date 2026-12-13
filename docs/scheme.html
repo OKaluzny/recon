@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Схема продукту recon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a ledger sheet. One narrow text column, diagrams break out to full width,
+   mono type for everything that is a real identifier in the system. */
+:root {
+  --paper: #f3f5f4;
+  --panel: #ffffff;
+  --ink: #14212b;
+  --muted: #5b6b76;
+  --line: #c4ced3;
+  --accent: #0b6e7c;
+  --accent-soft: #dceef0;
+  --ok: #1d7a4a;      --ok-soft: #dff1e6;
+  --bad: #b3372c;     --bad-soft: #f8e1dd;
+  --warn: #8f6200;    --warn-soft: #f6ead0;
+  --display: "IBM Plex Sans Condensed", "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #10181e; --panel: #18232b; --ink: #e4ebee; --muted: #93a3ad; --line: #3a4a54;
+    --accent: #5cc4d1; --accent-soft: #14373d;
+    --ok: #6fd09a; --ok-soft: #143524; --bad: #f08b80; --bad-soft: #40201c; --warn: #e3b85a; --warn-soft: #3a2e12;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #10181e; --panel: #18232b; --ink: #e4ebee; --muted: #93a3ad; --line: #3a4a54;
+  --accent: #5cc4d1; --accent-soft: #14373d;
+  --ok: #6fd09a; --ok-soft: #143524; --bad: #f08b80; --bad-soft: #40201c; --warn: #e3b85a; --warn-soft: #3a2e12;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--body); }
+main { max-width: 1240px; margin: 0 auto; padding: 40px 24px 72px; display: flex; flex-direction: column; gap: 56px; }
+.text { max-width: 68ch; }
+h1 { font: 600 clamp(30px, 4.4vw, 46px)/1.08 var(--display); margin: 0 0 14px; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font: 600 26px/1.15 var(--display); margin: 0 0 10px; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--body); margin: 0 0 6px; }
+p { margin: 0 0 12px; }
+.lede { font-size: 19px; line-height: 1.5; }
+.muted { color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+.eyebrow { font: 500 12.5px/1 var(--mono); color: var(--accent); letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 12px; }
+section { display: flex; flex-direction: column; gap: 18px; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.facts div { background: var(--panel); padding: 16px 18px; }
+.facts b { display: block; font: 600 26px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.facts span { color: var(--muted); font-size: 14px; }
+
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px 20px; }
+.card p:last-child { margin-bottom: 0; }
+.card.key { border-left: 4px solid var(--accent); }
+
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.scroll { overflow-x: auto; padding: 14px 14px 6px; }
+figure svg { display: block; width: 100%; min-width: 900px; height: auto; color: var(--ink); font-family: var(--body); }
+figcaption { border-top: 1px solid var(--line); padding: 12px 18px; color: var(--muted); font-size: 14.5px; }
+
+/* SVG parts */
+.b { fill: var(--paper); stroke: var(--line); stroke-width: 1.2; }
+.b-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.b-ok { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.4; }
+.b-bad { fill: var(--bad-soft); stroke: var(--bad); stroke-width: 1.4; }
+.b-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.4; }
+.b-dash { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.t { fill: currentColor; font-size: 14.5px; font-weight: 600; }
+.s { fill: var(--muted); font-size: 12px; }
+.m { fill: currentColor; font-family: var(--mono); font-size: 11.5px; }
+.col { fill: var(--accent); font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; }
+.lbl { fill: var(--muted); font-size: 11.5px; }
+.ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+.t-ok { fill: var(--ok); } .t-bad { fill: var(--bad); } .t-warn { fill: var(--warn); }
+
+.tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 12px/1.2 var(--mono); color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+td.num { font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+.pill { display: inline-block; font: 500 12px/1 var(--mono); padding: 5px 8px; border-radius: 3px; white-space: nowrap; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+ul.plain { margin: 0; padding-left: 20px; }
+ul.plain li { margin-bottom: 6px; }
+footer { color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); padding-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="text">
+  <p class="eyebrow">recon · схема продукту</p>
+  <h1>Сервіс звірки для криптопровайдера</h1>
+  <p class="lede">Той самий рух грошей записаний у трьох місцях: у блокчейні, у внутрішньому леджері та в банку. Сервіс безперервно перевіряє, що ці записи сходяться, і показує людині ті, що не зійшлися.</p>
+  <p class="muted">Сервіс лише читає. Він не зберігає ключів, нічого не підписує і не рухає кошти.</p>
+</header>
+
+<div class="facts">
+  <div><b>3</b><span>джерела: блокчейн, леджер, банк</span></div>
+  <div><b>2</b><span>перевірки: рухи та залишки</span></div>
+  <div><b>3</b><span>види розбіжностей</span></div>
+  <div><b>0</b><span>ключів і підписів: доступ лише на читання</span></div>
+</div>
+
+<section>
+  <div class="text">
+    <h2>Що саме перевіряється</h2>
+  </div>
+  <div class="pair">
+    <div class="card key">
+      <h3>Рухи, безперервно</h3>
+      <p>Кожна проводка леджера повинна мати пару: переказ у блокчейні або рядок банківської виписки. Депозит, який надійшов у мережу й не зарахований клієнту, виведення, яке списане й не пішло, сума, що відрізняється у двох системах, стають розбіжностями.</p>
+    </div>
+    <div class="card key">
+      <h3>Залишки, раз на добу</h3>
+      <p>Звірка рухів не доводить, що сходяться підсумки: неправильний початковий залишок не залишає подій без пари. Тому раз на добу за кожним активом порівнюється те, що лежить на гаманцях, із тим, що провайдер винен клієнтам.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="text">
+    <p class="eyebrow">Схема 1</p>
+    <h2>Загальний потік даних</h2>
+    <p>Кожне джерело зводиться до одного формату події та йде в спільну шину. Зіставлення і запис результату відбуваються в одній транзакції бази.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1210 610" role="img" aria-label="Події з блокчейну, леджера та банку читаються, публікуються в Kafka, зіставляються в matcher і зберігаються в PostgreSQL; HTTP API віддає розбіжності, окреме завдання звіряє залишки, OpenTelemetry знімає метрики й траси">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <text class="col" x="20" y="44">ДЖЕРЕЛА</text>
+      <text class="col" x="270" y="44">ЧИТАННЯ</text>
+      <text class="col" x="540" y="44">ШИНА</text>
+      <text class="col" x="780" y="44">ЗІСТАВЛЕННЯ</text>
+      <text class="col" x="1040" y="44">СХОВИЩЕ</text>
+
+      <rect class="b" x="20" y="70" width="160" height="80" rx="4"/>
+      <text class="t" x="34" y="98">Блокчейн</text>
+      <text class="s" x="34" y="118">Tron, USDT (TRC-20)</text>
+      <text class="s" x="34" y="134">HTTP API вузла</text>
+
+      <rect class="b" x="20" y="180" width="160" height="80" rx="4"/>
+      <text class="t" x="34" y="208">Леджер</text>
+      <text class="s" x="34" y="228">внутрішній облік</text>
+      <text class="s" x="34" y="244">провайдера</text>
+
+      <rect class="b" x="20" y="290" width="160" height="80" rx="4"/>
+      <text class="t" x="34" y="318">Банк</text>
+      <text class="s" x="34" y="338">виписка за рахунком</text>
+
+      <rect class="b" x="270" y="70" width="180" height="80" rx="4"/>
+      <text class="m" x="284" y="97">ingest-tron</text>
+      <text class="s" x="284" y="117">після 20 підтверджень;</text>
+      <text class="s" x="284" y="133">позиція зберігається в БД</text>
+
+      <rect class="b" x="270" y="180" width="180" height="80" rx="4"/>
+      <text class="m" x="284" y="207">ingest -source ledger</text>
+      <text class="s" x="284" y="227">перевірка формату,</text>
+      <text class="s" x="284" y="243">суми цілими числами</text>
+
+      <rect class="b" x="270" y="290" width="180" height="80" rx="4"/>
+      <text class="m" x="284" y="317">ingest -source bank</text>
+      <text class="s" x="284" y="337">зайві знаки в сумі —</text>
+      <text class="s" x="284" y="353">помилка, не округлення</text>
+
+      <line class="ln" x1="180" y1="110" x2="268" y2="110" marker-end="url(#a1)"/>
+      <text class="lbl" x="225" y="103" text-anchor="middle">блоки</text>
+      <line class="ln" x1="180" y1="220" x2="268" y2="220" marker-end="url(#a1)"/>
+      <text class="lbl" x="225" y="213" text-anchor="middle">JSON Lines</text>
+      <line class="ln" x1="180" y1="330" x2="268" y2="330" marker-end="url(#a1)"/>
+      <text class="lbl" x="225" y="323" text-anchor="middle">CSV</text>
+
+      <rect class="b-acc" x="540" y="70" width="150" height="300" rx="4"/>
+      <text class="t" x="555" y="100">Kafka</text>
+      <text class="s" x="555" y="134">топік</text>
+      <text class="m" x="555" y="151">recon.events.v1</text>
+      <text class="s" x="555" y="185">ключ запису</text>
+      <text class="m" x="555" y="202">asset|network</text>
+      <text class="s" x="555" y="236">усе, що може стати</text>
+      <text class="s" x="555" y="252">парою, йде в одну</text>
+      <text class="s" x="555" y="268">партицію по порядку</text>
+      <text class="s" x="555" y="302">доставка не менше</text>
+      <text class="s" x="555" y="318">одного разу</text>
+
+      <line class="ln" x1="450" y1="110" x2="538" y2="110" marker-end="url(#a1)"/>
+      <line class="ln" x1="450" y1="220" x2="538" y2="220" marker-end="url(#a1)"/>
+      <text class="lbl" x="495" y="213" text-anchor="middle">події</text>
+      <line class="ln" x1="450" y1="330" x2="538" y2="330" marker-end="url(#a1)"/>
+
+      <rect class="b-acc" x="780" y="70" width="170" height="300" rx="4"/>
+      <text class="t" x="795" y="100">Matcher</text>
+      <text class="s" x="795" y="134">на кожну подію:</text>
+      <text class="s" x="795" y="154">1. вставка за ID</text>
+      <text class="s" x="795" y="172">2. <tspan class="m">exact_ref</tspan></text>
+      <text class="s" x="795" y="190">3. <tspan class="m">amount_window</tspan></text>
+      <text class="s" x="795" y="236">за таймером (sweep):</text>
+      <text class="s" x="795" y="254">події без пари понад</text>
+      <text class="s" x="795" y="270">годину дають розбіжність</text>
+      <text class="s" x="795" y="316">масштабується за</text>
+      <text class="s" x="795" y="332">кількістю партицій</text>
+
+      <line class="ln" x1="690" y1="220" x2="778" y2="220" marker-end="url(#a1)"/>
+      <text class="lbl" x="735" y="213" text-anchor="middle">читає</text>
+
+      <rect class="b" x="1040" y="70" width="150" height="300" rx="4"/>
+      <text class="t" x="1055" y="100">PostgreSQL</text>
+      <text class="m" x="1055" y="136">events</text>
+      <text class="s" x="1055" y="152">лише дописуються</text>
+      <text class="m" x="1055" y="184">matches</text>
+      <text class="s" x="1055" y="200">пари подій</text>
+      <text class="m" x="1055" y="232">breaks</text>
+      <text class="s" x="1055" y="248">розбіжності</text>
+      <text class="m" x="1055" y="280">balance_snapshots</text>
+      <text class="s" x="1055" y="296">добові знімки</text>
+      <text class="s" x="1055" y="332">курсори читання</text>
+
+      <line class="ln" x1="950" y1="220" x2="1038" y2="220" marker-end="url(#a1)"/>
+      <text class="lbl" x="995" y="205" text-anchor="middle">одна</text>
+      <text class="lbl" x="995" y="238" text-anchor="middle">транзакція</text>
+
+      <rect class="b" x="20" y="430" width="160" height="80" rx="4"/>
+      <text class="t" x="34" y="458">Залишки</text>
+      <text class="s" x="34" y="478">гаманці на вузлі,</text>
+      <text class="s" x="34" y="494">експорт леджера</text>
+
+      <rect class="b" x="270" y="430" width="180" height="80" rx="4"/>
+      <text class="m" x="284" y="457">balance-snapshot</text>
+      <text class="s" x="284" y="477">раз на добу за активом,</text>
+      <text class="s" x="284" y="493">запуск за розкладом</text>
+      <line class="ln" x1="180" y1="470" x2="268" y2="470" marker-end="url(#a1)"/>
+      <text class="lbl" x="225" y="463" text-anchor="middle">показники</text>
+
+      <path class="ln" d="M450 500 H1150 V372" marker-end="url(#a1)"/>
+      <text class="lbl" x="466" y="524">знімок залишків і розбіжність за ними</text>
+
+      <rect class="b" x="780" y="410" width="170" height="64" rx="4"/>
+      <text class="t" x="795" y="436">HTTP API</text>
+      <text class="m" x="795" y="456">/v1/breaks, /v1/stats</text>
+      <path class="ln" d="M1090 370 V442 H952" marker-end="url(#a1)"/>
+      <text class="lbl" x="1024" y="435" text-anchor="middle">читає</text>
+
+      <rect class="b" x="540" y="410" width="150" height="64" rx="4"/>
+      <text class="t" x="555" y="436">Оператор</text>
+      <text class="s" x="555" y="456">розбір розбіжностей</text>
+      <line class="ln" x1="780" y1="442" x2="692" y2="442" marker-end="url(#a1)"/>
+      <text class="lbl" x="735" y="435" text-anchor="middle">JSON</text>
+
+      <rect class="b-dash" x="270" y="548" width="920" height="46" rx="4"/>
+      <text class="t" x="284" y="576">OpenTelemetry</text>
+      <text class="s" x="404" y="576">метрики й наскрізна траса від публікації події до коміту в базі  →  OTLP  →  колектор  →  Grafana</text>
+    </svg>
+    </div>
+    <figcaption>Ядро (правила зіставлення та звірка залишків) не знає ні про Kafka, ні про PostgreSQL: увесь конвеєр запускається й тестується в пам'яті однією командою <code>make demo</code>.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="text">
+    <p class="eyebrow">Схема 2</p>
+    <h2>Хто з ким звіряється</h2>
+    <p>Леджер стоїть у центрі. Блокчейн і банк між собою не зіставляються: у них немає спільних рухів.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1210 170" role="img" aria-label="Криптопроводки леджера зіставляються з подіями блокчейну за хешем транзакції, фіатні проводки з банківською випискою за платіжним посиланням">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <rect class="b" x="60" y="40" width="240" height="90" rx="4"/>
+      <text class="t" x="180" y="78" text-anchor="middle">Блокчейн</text>
+      <text class="s" x="180" y="100" text-anchor="middle">перекази токена на свої адреси та з них</text>
+      <rect class="b-acc" x="485" y="40" width="240" height="90" rx="4"/>
+      <text class="t" x="605" y="78" text-anchor="middle">Леджер</text>
+      <text class="s" x="605" y="100" text-anchor="middle">проводки за рахунками клієнтів</text>
+      <rect class="b" x="910" y="40" width="240" height="90" rx="4"/>
+      <text class="t" x="1030" y="78" text-anchor="middle">Банк</text>
+      <text class="s" x="1030" y="100" text-anchor="middle">рядки виписки</text>
+      <line class="ln" x1="304" y1="85" x2="481" y2="85" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="lbl" x="392" y="68" text-anchor="middle">криптопроводки</text>
+      <text class="lbl" x="392" y="108" text-anchor="middle">за хешем транзакції</text>
+      <line class="ln" x1="729" y1="85" x2="906" y2="85" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="lbl" x="817" y="68" text-anchor="middle">фіатні проводки</text>
+      <text class="lbl" x="817" y="108" text-anchor="middle">за платіжним посиланням</text>
+    </svg>
+    </div>
+    <figcaption>Напрямок завжди рахується з погляду провайдера: депозит клієнта — це «надходження» в усіх трьох джерелах.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="text">
+    <p class="eyebrow">Схема 3</p>
+    <h2>Як ухвалюється рішення щодо однієї події</h2>
+    <p>Правила застосовуються по порядку. Якщо однозначної пари немає, подія залишається відкритою: хибне зіставлення сховало б справжню проблему.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1210 400" role="img" aria-label="Подія вставляється за ідентифікатором, потім шукається пара за посиланням, потім за сумою в часовому вікні; результати: дубль, зіставлення, розбіжність сум, відкрита подія і розбіжність через відсутність пари">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <rect class="b" x="20" y="50" width="150" height="90" rx="4"/>
+      <text class="t" x="34" y="80">Подія</text>
+      <text class="s" x="34" y="100">із Kafka</text>
+      <text class="m" x="34" y="122">chain:tx…:0</text>
+
+      <rect class="b-acc" x="240" y="50" width="170" height="90" rx="4"/>
+      <text class="t" x="254" y="80">1. Вставка за ID</text>
+      <text class="s" x="254" y="100">ID події —</text>
+      <text class="s" x="254" y="116">ключ ідемпотентності</text>
+
+      <rect class="b-acc" x="490" y="50" width="200" height="90" rx="4"/>
+      <text class="t" x="504" y="80">2. <tspan class="m">exact_ref</tspan></text>
+      <text class="s" x="504" y="100">відкрита пара: те саме</text>
+      <text class="s" x="504" y="116">посилання, актив, напрямок</text>
+
+      <rect class="b-acc" x="780" y="50" width="200" height="90" rx="4"/>
+      <text class="t" x="794" y="80">3. <tspan class="m">amount_window</tspan></text>
+      <text class="s" x="794" y="100">актив, мережа, напрямок,</text>
+      <text class="s" x="794" y="116">сума ті самі; вікно 30 хвилин</text>
+
+      <rect class="b" x="1060" y="50" width="130" height="90" rx="4"/>
+      <text class="t" x="1074" y="80">Відкрито</text>
+      <text class="s" x="1074" y="100">чекає на пару</text>
+      <text class="m" x="1074" y="122">open</text>
+
+      <line class="ln" x1="170" y1="95" x2="238" y2="95" marker-end="url(#a3)"/>
+      <line class="ln" x1="410" y1="95" x2="488" y2="95" marker-end="url(#a3)"/>
+      <text class="lbl" x="449" y="88" text-anchor="middle">нова</text>
+      <line class="ln" x1="690" y1="95" x2="778" y2="95" marker-end="url(#a3)"/>
+      <text class="lbl" x="734" y="88" text-anchor="middle">пари немає</text>
+      <line class="ln" x1="980" y1="95" x2="1058" y2="95" marker-end="url(#a3)"/>
+      <text class="lbl" x="1019" y="88" text-anchor="middle">0 або &gt;1</text>
+
+      <rect class="b" x="240" y="270" width="170" height="90" rx="4"/>
+      <text class="t" x="254" y="300">Дубль</text>
+      <text class="s" x="254" y="320">повторна доставка:</text>
+      <text class="s" x="254" y="336">нічого не змінюється</text>
+      <line class="ln" x1="325" y1="140" x2="325" y2="268" marker-end="url(#a3)"/>
+      <text class="lbl" x="333" y="208">ID уже є</text>
+
+      <rect class="b-ok" x="440" y="270" width="150" height="90" rx="4"/>
+      <text class="t t-ok" x="454" y="300">Зіставлено</text>
+      <text class="s" x="454" y="320">обидві події</text>
+      <text class="m" x="454" y="342">matched</text>
+      <line class="ln" x1="540" y1="140" x2="520" y2="268" marker-end="url(#a3)"/>
+      <text class="lbl" x="522" y="208" text-anchor="end">суми рівні</text>
+
+      <rect class="b-bad" x="610" y="270" width="175" height="90" rx="4"/>
+      <text class="t t-bad" x="624" y="300">Розбіжність</text>
+      <text class="m" x="624" y="320">amount_mismatch</text>
+      <text class="s" x="624" y="342">сума відрізняється</text>
+      <line class="ln" x1="640" y1="140" x2="680" y2="268" marker-end="url(#a3)"/>
+      <text class="lbl" x="672" y="208">суми різні</text>
+
+      <rect class="b-ok" x="805" y="270" width="150" height="90" rx="4"/>
+      <text class="t t-ok" x="819" y="300">Зіставлено</text>
+      <text class="s" x="819" y="320">обидві події</text>
+      <text class="m" x="819" y="342">matched</text>
+      <line class="ln" x1="880" y1="140" x2="880" y2="268" marker-end="url(#a3)"/>
+      <text class="lbl" x="888" y="208">рівно один</text>
+      <text class="lbl" x="888" y="224">кандидат</text>
+
+      <rect class="b-bad" x="1000" y="270" width="195" height="90" rx="4"/>
+      <text class="t t-bad" x="1014" y="300">Розбіжність</text>
+      <text class="m" x="1014" y="320">missing_counterpart</text>
+      <text class="s" x="1014" y="342">закриється, коли є пара</text>
+      <line class="ln" x1="1125" y1="140" x2="1125" y2="268" marker-end="url(#a3)"/>
+      <text class="lbl" x="1117" y="208" text-anchor="end">sweep: старша</text>
+      <text class="lbl" x="1117" y="224" text-anchor="end">за годину</text>
+    </svg>
+    </div>
+    <figcaption>Правило за сумою працює, лише коли хоча б в однієї сторони немає посилання: дві події з різними посиланнями — це різні перекази. Вікно (30 хвилин) і термін очікування (1 година) налаштовуються. Розбіжності не видаляються: коли з'являється пара, їм проставляється час закриття.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="text">
+    <p class="eyebrow">Схема 4</p>
+    <h2>Звірка залишків</h2>
+    <p>Раз на добу на фіксований момент (00:00 UTC) за кожним активом: <span class="mono">diff = holdings − liabilities</span>. Від'ємна різниця означає нестачу.</p>
+  </div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1210 330" role="img" aria-label="Залишки гаманців та інших місць зберігання складаються в holdings, залишки клієнтів у леджері в liabilities; порівняння дає один із трьох статусів знімка">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      </defs>
+      <text class="col" x="20" y="22">ЩО ЛЕЖИТЬ (HOLDINGS)</text>
+      <rect class="b" x="20" y="34" width="300" height="76" rx="4"/>
+      <text class="t" x="34" y="62">Гаманці в мережі</text>
+      <text class="s" x="34" y="82">balanceOf за кожною своєю адресою,</text>
+      <text class="s" x="34" y="98">усі на одному фінальному блоці</text>
+      <rect class="b" x="20" y="124" width="300" height="76" rx="4"/>
+      <text class="t" x="34" y="152">Інші мережі та банк</text>
+      <text class="s" x="34" y="172">файл показників, поки для них</text>
+      <text class="s" x="34" y="188">немає власного читача</text>
+      <text class="col" x="20" y="232">ЩО ВИННІ (LIABILITIES)</text>
+      <rect class="b" x="20" y="244" width="300" height="76" rx="4"/>
+      <text class="t" x="34" y="272">Леджер</text>
+      <text class="s" x="34" y="292">сума залишків клієнтів,</text>
+      <text class="s" x="34" y="308">вивантаження на той самий момент</text>
+
+      <rect class="b-acc" x="455" y="104" width="300" height="130" rx="4"/>
+      <text class="t" x="605" y="138" text-anchor="middle">Порівняння</text>
+      <text class="m" x="605" y="164" text-anchor="middle">diff = holdings − liabilities</text>
+      <text class="s" x="605" y="192" text-anchor="middle">порівнюється лише повний набір</text>
+      <text class="s" x="605" y="208" text-anchor="middle">показників, знятих у межах 5 хвилин</text>
+
+      <line class="ln" x1="320" y1="72" x2="453" y2="134" marker-end="url(#a4)"/>
+      <line class="ln" x1="320" y1="162" x2="453" y2="168" marker-end="url(#a4)"/>
+      <line class="ln" x1="320" y1="282" x2="453" y2="206" marker-end="url(#a4)"/>
+
+      <rect class="b-ok" x="890" y="34" width="300" height="76" rx="4"/>
+      <text class="t t-ok" x="904" y="62">Зійшлося</text>
+      <text class="s" x="904" y="82">різниця в допуску; закриває попередню</text>
+      <text class="s" x="904" y="98">розбіжність за цим активом</text>
+      <rect class="b-bad" x="890" y="124" width="300" height="76" rx="4"/>
+      <text class="t t-bad" x="904" y="152">Розбіжність <tspan class="m">balance_mismatch</tspan></text>
+      <text class="s" x="904" y="172">нестача понад допуск — завжди;</text>
+      <text class="s" x="904" y="188">надлишок — лише понад заданий ліміт</text>
+      <rect class="b-warn" x="890" y="244" width="300" height="76" rx="4"/>
+      <text class="t t-warn" x="904" y="272">Неповний знімок</text>
+      <text class="s" x="904" y="292">джерело не відзвітувало: висновку немає,</text>
+      <text class="s" x="904" y="308">хибної тривоги й хибного спокою теж</text>
+
+      <line class="ln" x1="755" y1="134" x2="888" y2="72" marker-end="url(#a4)"/>
+      <line class="ln" x1="755" y1="168" x2="888" y2="162" marker-end="url(#a4)"/>
+      <line class="ln" x1="755" y1="206" x2="888" y2="282" marker-end="url(#a4)"/>
+    </svg>
+    </div>
+    <figcaption>Знімок записується один раз на актив і добу й не виправляється. Разом із ним зберігається, яку частину різниці пояснили б ще не зіставлені події («у дорозі»): на статус це не впливає.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="text">
+    <h2>Приклад на демоданих</h2>
+    <p>Набір із 10 синтетичних подій, що йде разом із проєктом: 6 зіставлено у 3 пари, за 4 подіями піднято 3 розбіжності.</p>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Підсумок</th><th>Актив</th><th>Різниця</th><th>Що сталося</th></tr></thead>
+      <tbody>
+        <tr><td><span class="pill ok">3 пари</span></td><td>USDT, UAH</td><td class="num">0</td><td>Проводка леджера та її переказ або рядок виписки збіглися за посиланням і сумою</td></tr>
+        <tr><td><span class="pill bad">amount_mismatch</span></td><td>USDT</td><td class="num">0.50</td><td>За одним посиланням у леджері 25.00, у мережу надійшло 24.50</td></tr>
+        <tr><td><span class="pill bad">missing_counterpart</span></td><td>USDT</td><td class="num">10.00</td><td>Переказ є в мережі, а проводки в леджері немає: депозит не зараховано</td></tr>
+        <tr><td><span class="pill bad">missing_counterpart</span></td><td>UAH</td><td class="num">500.00</td><td>Проводка є в леджері, а в банківській виписці її немає</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="text">
+    <h2>На чому тримається надійність</h2>
+  </div>
+  <div class="pair">
+    <div class="card"><h3>Гроші лише цілими числами</h3><p>Суми зберігаються в мінімальних одиницях активу. Дробових типів немає ніде, у JSON суми йдуть рядком, щоб жоден парсер не перетворив їх на число з рухомою комою.</p></div>
+    <div class="card"><h3>Повтор нічого не ламає</h3><p>Kafka може доставити подію двічі. Ідентифікатор події слугує ключем: друга доставка нічого не змінює. Файли можна завантажити повторно без наслідків.</p></div>
+    <div class="card"><h3>Історія не переписується</h3><p>Події та знімки залишків лише дописуються. Виправлення — це нова подія або знімок наступного дня. Розбіжності закриваються, а не видаляються.</p></div>
+    <div class="card"><h3>Немає напівстанів</h3><p>Запис події та її зіставлення йдуть однією транзакцією. Не буває події, яку збережено, а її пару втрачено.</p></div>
+    <div class="card"><h3>Лише читання</h3><p>Сервісу потрібні тільки права на читання клієнтських систем. Ключів немає, виклик <span class="mono">balanceOf</span> нічого не підписує.</p></div>
+    <div class="card"><h3>Фінальність</h3><p>Блок читається, коли за ним ідуть 20 наступних. Вузол, який відстав, не може змусити читача пропустити блок.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="text">
+    <h2>Що видно в експлуатації</h2>
+    <p>Метрики й траси йдуть через OTLP у будь-який сумісний колектор. Для локального запуску є готова панель Grafana.</p>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Показник</th><th>Розріз</th><th>На яке питання відповідає</th></tr></thead>
+      <tbody>
+        <tr><td class="num">recon.events</td><td>джерело, результат</td><td>Скільки подій збережено, зіставлено, надійшло повторно, розійшлося за сумою</td></tr>
+        <tr><td class="num">recon.breaks.open</td><td>вид розбіжності</td><td>Скільки розбіжностей зараз не закрито</td></tr>
+        <tr><td class="num">recon.events.open</td><td>джерело</td><td>Скільки подій зараз чекають на пару</td></tr>
+        <tr><td class="num">recon.match.delay</td><td>джерело</td><td>Скільки часу минає від руху до його зіставлення</td></tr>
+        <tr><td class="num">recon.kafka.consumer.lag</td><td>партиція</td><td>Чи встигає зіставлення за потоком подій</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="text muted">Одна траса проходить через три кроки: публікація події, обробка запису Kafka, транзакція в базі.</p>
+</section>
+
+<section>
+  <div class="text">
+    <h2>Що готово і що далі</h2>
+  </div>
+  <div class="pair">
+    <div class="card">
+      <h3><span class="pill ok">працює і перевірено</span></h3>
+      <ul class="plain">
+        <li>Наскрізний конвеєр на Kafka 4.3 і PostgreSQL 18, той самий результат, що в пам'яті</li>
+        <li>Читання переказів USDT у мережі Tron: на живому вузлі 83 події трьох блоків збіглися із сирими логами</li>
+        <li>Звірка залишків: баланс гаманця з вузла збігся з незалежним джерелом</li>
+        <li>Метрики, траса й панель Grafana на локальному стенді</li>
+        <li>Модульні та інтеграційні тести, зокрема повторна доставка й зупинка посеред пачки</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="pill warn">обмеження зараз</span></h3>
+      <ul class="plain">
+        <li>Одна мережа й один токен; нативного TRX та інших мереж немає</li>
+        <li>Леджер і банк подаються в канонічному форматі; парсерів під конкретний банк немає</li>
+        <li>Зіставлення один до одного: пакетні виплати й розділені депозити не підтримуються</li>
+        <li>Звірка залишків не запускалася на справжньому вивантаженні леджера</li>
+        <li>HTTP API не має автентифікації, правил сповіщення немає</li>
+        <li>Тривалих прогонів під навантаженням не було</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>Go 1.26 · Kafka (franz-go) · PostgreSQL (pgx) · OpenTelemetry. Усі дані в прикладах синтетичні.</footer>
+
+</main>
+</body>
+</html>
